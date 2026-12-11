@@ -552,6 +552,8 @@ class Seat {
         }
     };
 
+
+
     // ==================== MODULE 4 ====================
 class Member {
     private:
