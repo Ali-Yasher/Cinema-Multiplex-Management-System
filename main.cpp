@@ -834,6 +834,7 @@ class DistributorContract {
         }
     };
 
+
 int main() {
     //  Module 1
     Movie m1("Dune 3", 150, "Warner");
