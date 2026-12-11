@@ -552,7 +552,7 @@ class Seat {
         }
     };
 
-    // ==================== MODULE 4 ====================
+    // ==================== MODULE 4 ======================
 class Member {
     private:
         int memberId;
