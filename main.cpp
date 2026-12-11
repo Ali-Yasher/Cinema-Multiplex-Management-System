@@ -246,311 +246,235 @@ public:
         }
     }
 };
+//=========================================MODULE:3==============================================
+class SnackItem {
+private:
+    string name;
+    double price;
+    double costPrice;
+    int stockQuantity;
 
-//=========================================MODULE:2==============================================
+public:
+    SnackItem() {
+        name = "Snack";
+        price = 5.0;
+        costPrice = 2.0;
+        stockQuantity = 0;
+    }
 
-class Seat {
-    private:
-        int row;
-        int col;
-        string status; // "Free", "Locked", "Booked"
-    
-    public:
-        Seat() {
-            row = 0;
-            col = 0;
-            status = "Free";
+    SnackItem(string n, double p, double cost, int stock) {
+        name = n;
+        setPrice(p);
+        setCostPrice(cost);
+        setStockQuantity(stock);
+    }
+
+    SnackItem(const SnackItem& other) {
+        name = other.name;
+        price = other.price;
+        costPrice = other.costPrice;
+        stockQuantity = other.stockQuantity;
+    }
+
+    void setPrice(double p) {
+        if (p >= 0.0) price = p;
+    }
+
+    void setCostPrice(double cost) {
+        if (cost >= 0.0) costPrice = cost;
+    }
+
+    void setStockQuantity(int stock) {
+        if (stock >= 0) stockQuantity = stock;
+    }
+
+    string getName() const { return name; }
+    double getPrice() const { return price; }
+    double getCostPrice() const { return costPrice; }
+    int getStockQuantity() const { return stockQuantity; }
+
+    bool checkAvailability(int qty) const {
+        return qty > 0 && stockQuantity >= qty;
+    }
+
+    bool reduceStock(int qty) {
+        if (checkAvailability(qty)) {
+            stockQuantity -= qty;
+            return true;
         }
-    
-        Seat(int r, int c) {
-            row = (r >= 0) ? r : 0;
-            col = (c >= 0) ? c : 0;
-            status = "Free";
+        return false;
+    }
+
+    void restock(int qty) {
+        if (qty > 0) {
+            stockQuantity += qty;
         }
-    
-        Seat(const Seat& other) {
-            row = other.row;
-            col = other.col;
-            status = other.status;
+    }
+};
+
+class ComboDeal {
+private:
+    string comboName;
+    SnackItem itemOne;
+    SnackItem itemTwo;
+    double comboPrice;
+
+public:
+    ComboDeal() {
+        comboName = "Combo";
+        comboPrice = 10.0;
+    }
+
+    ComboDeal(string name, SnackItem first, SnackItem second, double price) {
+        comboName = name;
+        itemOne = first;
+        itemTwo = second;
+        setComboPrice(price);
+    }
+
+    ComboDeal(const ComboDeal& other) {
+        comboName = other.comboName;
+        itemOne = other.itemOne;
+        itemTwo = other.itemTwo;
+        comboPrice = other.comboPrice;
+    }
+
+    void setComboPrice(double price) {
+        if (price >= 0.0) comboPrice = price;
+    }
+
+    string getComboName() const { return comboName; }
+    double getComboPrice() const { return comboPrice; }
+    double computeComboPrice() const { return comboPrice; }
+};
+
+class OrderLine {
+private:
+    string itemName;
+    int quantity;
+    double unitPrice;
+
+public:
+    OrderLine() {
+        itemName = "Item";
+        quantity = 1;
+        unitPrice = 0.0;
+    }
+
+    OrderLine(string name, int qty, double price) {
+        itemName = name;
+        setQuantity(qty);
+        unitPrice = (price >= 0.0) ? price : 0.0;
+    }
+
+    OrderLine(const OrderLine& other) {
+        itemName = other.itemName;
+        quantity = other.quantity;
+        unitPrice = other.unitPrice;
+    }
+
+    void setQuantity(int qty) {
+        if (qty > 0) quantity = qty;
+    }
+
+    string getItemName() const { return itemName; }
+    int getQuantity() const { return quantity; }
+    double calculateLineTotal() const { return quantity * unitPrice; }
+};
+
+class ConcessionOrder {
+private:
+    OrderLine* lines;
+    int lineCount;
+    int capacity;
+    double total;
+
+public:
+    ConcessionOrder() {
+        capacity = 20;
+        lineCount = 0;
+        total = 0.0;
+        lines = new OrderLine[capacity];
+    }
+
+    ConcessionOrder(const ConcessionOrder& other) {
+        capacity = other.capacity;
+        lineCount = other.lineCount;
+        total = other.total;
+        lines = new OrderLine[capacity];
+        for (int i = 0; i < lineCount; i++) {
+            lines[i] = other.lines[i];
         }
-    
-        int getRow() const { return row; }
-        int getCol() const { return col; }
-        string getStatus() const { return status; }
-    
-        bool lock() {
-            if (status == "Free") {
-                status = "Locked";
-                return true;
-            }
-            return false;
+    }
+
+    ~ConcessionOrder() {
+        delete[] lines;
+    }
+
+    int getLineCount() const { return lineCount; }
+    double getTotal() const { return total; }
+
+    void addItem(string name, int qty, double unitPrice) {
+        if (qty > 0 && lineCount < capacity) {
+            lines[lineCount] = OrderLine(name, qty, unitPrice);
+            lineCount++;
+            calculateTotal();
         }
-    
-        bool book() {
-            if (status == "Locked" || status == "Free") {
-                status = "Booked";
-                return true;
-            }
-            return false;
+    }
+
+    double calculateTotal() {
+        total = 0.0;
+        for (int i = 0; i < lineCount; i++) {
+            total += lines[i].calculateLineTotal();
         }
-    
-        bool release() {
-            if (status == "Locked") {
-                status = "Free";
-                return true;
-            }
-            return false;
+        return total;
+    }
+};
+
+class SnackLedger {
+private:
+    double totalSnackRevenue;
+    double totalRestockCost;
+
+public:
+    SnackLedger() {
+        totalSnackRevenue = 0.0;
+        totalRestockCost = 0.0;
+    }
+
+    SnackLedger(const SnackLedger& other) {
+        totalSnackRevenue = other.totalSnackRevenue;
+        totalRestockCost = other.totalRestockCost;
+    }
+
+    void recordSale(double amount) {
+        if (amount > 0.0) {
+            totalSnackRevenue += amount;
         }
-    };
-    
-    class SeatMatrix {
-    private:
-        int rows;
-        int cols;
-        Seat** grid;
-    
-        void allocateGrid(int r, int c) {
-            rows = (r > 0) ? r : 1;
-            cols = (c > 0) ? c : 1;
-            grid = new Seat*[rows];
-            for (int i = 0; i < rows; i++) {
-                grid[i] = new Seat[cols];
-                for (int j = 0; j < cols; j++) {
-                    grid[i][j] = Seat(i, j);
-                }
-            }
+    }
+
+    void recordRestock(SnackItem& item, int qty) {
+        if (qty > 0) {
+            item.restock(qty);
+            totalRestockCost += qty * item.getCostPrice();
         }
-    
-        void freeGrid() {
-            if (grid != nullptr) {
-                for (int i = 0; i < rows; i++) {
-                    delete[] grid[i];
-                }
-                delete[] grid;
-                grid = nullptr;
-            }
-        }
-    
-    public:
-        SeatMatrix() {
-            rows = 0;
-            cols = 0;
-            grid = nullptr;
-        }
-    
-        SeatMatrix(int r, int c) {
-            allocateGrid(r, c);
-        }
-    
-        SeatMatrix(const SeatMatrix& other) {
-            rows = other.rows;
-            cols = other.cols;
-            if (other.grid != nullptr && rows > 0 && cols > 0) {
-                grid = new Seat*[rows];
-                for (int i = 0; i < rows; i++) {
-                    grid[i] = new Seat[cols];
-                    for (int j = 0; j < cols; j++) {
-                        grid[i][j] = other.grid[i][j];
-                    }
-                }
-            } else {
-                grid = nullptr;
-            }
-        }
-    
-        ~SeatMatrix() {
-            freeGrid();
-        }
-    
-        int getRows() const { return rows; }
-        int getCols() const { return cols; }
-    
-        string getSeatStatus(int r, int c) const {
-            if (r >= 0 && r < rows && c >= 0 && c < cols) {
-                return grid[r][c].getStatus();
-            }
-            return "Invalid";
-        }
-    
-        int countFreeSeats() const {
-            int freeCount = 0;
-            for (int i = 0; i < rows; i++) {
-                for (int j = 0; j < cols; j++) {
-                    if (grid[i][j].getStatus() == "Free") {
-                        freeCount++;
-                    }
-                }
-            }
-            return freeCount;
-        }
-    
-        bool lockSeat(int r, int c) {
-            if (r >= 0 && r < rows && c >= 0 && c < cols) {
-                if (grid[r][c].lock()) {
-                    return true;
-                }
-            }
-            cout << "Seat " << static_cast<char>('A' + r) << (c + 1) << " is not Free." << endl;
-            suggestNearestFree(r, c, 2);
-            return false;
-        }
-    
-        bool confirmBooking(int r, int c) {
-            if (r >= 0 && r < rows && c >= 0 && c < cols) {
-                return grid[r][c].book();
-            }
-            return false;
-        }
-    
-        bool releaseSeat(int r, int c) {
-            if (r >= 0 && r < rows && c >= 0 && c < cols) {
-                return grid[r][c].release();
-            }
-            return false;
-        }
-    
-        void suggestNearestFree(int targetRow, int targetCol, int needed) const {
-            cout << "Suggested free seats: ";
-            int found = 0;
-            int maxDist = rows + cols;
-    
-            for (int dist = 0; dist <= maxDist && found < needed; dist++) {
-                for (int i = 0; i < rows && found < needed; i++) {
-                    for (int j = 0; j < cols && found < needed; j++) {
-                        int rDiff = (i > targetRow) ? (i - targetRow) : (targetRow - i);
-                        int cDiff = (j > targetCol) ? (j - targetCol) : (targetCol - j);
-                        if (rDiff + cDiff == dist && grid[i][j].getStatus() == "Free") {
-                            cout << static_cast<char>('A' + i) << (j + 1) << " ";
-                            found++;
-                        }
-                    }
-                }
-            }
-            if (found == 0) {
-                cout << "None available";
-            }
-            cout << endl;
-        }
-    
-        void displayMatrix() const {
-            cout << "   ";
-            for (int j = 0; j < cols; j++) {
-                cout << " " << (j + 1) << " ";
-            }
-            cout << "   (. = Free, L = Locked, X = Booked)" << endl;
-    
-            for (int i = 0; i < rows; i++) {
-                cout << " " << static_cast<char>('A' + i) << " ";
-                for (int j = 0; j < cols; j++) {
-                    string st = grid[i][j].getStatus();
-                    char sym = '.';
-                    if (st == "Locked") sym = 'L';
-                    else if (st == "Booked") sym = 'X';
-                    cout << "[" << sym << "]";
-                }
-                cout << endl;
-            }
-            cout << "Total Free Seats: " << countFreeSeats() << endl;
-        }
-    };
-    
-    class Booking {
-    private:
-        string bookingId;
-        int memberId;
-        string hallClass;
-        string* seatLabels;
-        int seatCount;
-        double ticketTotal;
-        int earnedPoints;
-    
-    public:
-        Booking() {
-            bookingId = "BK000";
-            memberId = 0;
-            hallClass = "Silver";
-            seatLabels = nullptr;
-            seatCount = 0;
-            ticketTotal = 0.0;
-            earnedPoints = 0;
-        }
-    
-        Booking(string bId, int mId, string hClass, string labels[], int count, double unitPrice) {
-            bookingId = bId;
-            memberId = mId;
-            hallClass = hClass;
-            seatCount = (count > 0) ? count : 0;
-            ticketTotal = (unitPrice >= 0.0) ? (unitPrice * seatCount) : 0.0;
-    
-            if (seatCount > 0 && labels != nullptr) {
-                seatLabels = new string[seatCount];
-                for (int i = 0; i < seatCount; i++) {
-                    seatLabels[i] = labels[i];
-                }
-            } else {
-                seatLabels = nullptr;
-            }
-    
-            earnedPoints = calculatePointsByHallClass();
-        }
-    
-        Booking(const Booking& other) {
-            bookingId = other.bookingId;
-            memberId = other.memberId;
-            hallClass = other.hallClass;
-            seatCount = other.seatCount;
-            ticketTotal = other.ticketTotal;
-            earnedPoints = other.earnedPoints;
-    
-            if (other.seatLabels != nullptr && seatCount > 0) {
-                seatLabels = new string[seatCount];
-                for (int i = 0; i < seatCount; i++) {
-                    seatLabels[i] = other.seatLabels[i];
-                }
-            } else {
-                seatLabels = nullptr;
-            }
-        }
-    
-        ~Booking() {
-            delete[] seatLabels;
-        }
-    
-        void setTicketTotal(double total) {
-            if (total >= 0.0) {
-                ticketTotal = total;
-                earnedPoints = calculatePointsByHallClass();
-            }
-        }
-    
-        string getBookingId() const { return bookingId; }
-        int getMemberId() const { return memberId; }
-        string getHallClass() const { return hallClass; }
-        double getTicketTotal() const { return ticketTotal; }
-        int getEarnedPoints() const { return earnedPoints; }
-    
-        int calculatePointsByHallClass() const {
-            double rate = 1.0; // Silver = 1 pt/$1
-            if (hallClass == "Gold") {
-                rate = 1.5;
-            } else if (hallClass == "Platinum") {
-                rate = 2.0;
-            }
-            return static_cast<int>(ticketTotal * rate);
-        }
-    
-        void printBooking() const {
-            cout << "Booking ID: " << bookingId
-                 << " | Member ID: " << memberId
-                 << " | Hall Class: " << hallClass
-                 << " | Seats: ";
-            for (int i = 0; i < seatCount; i++) {
-                cout << seatLabels[i] << (i + 1 < seatCount ? ", " : "");
-            }
-            cout << " | Ticket Total: $" << ticketTotal
-                 << " | Ticket Loyalty Points: " << earnedPoints << endl;
-        }
-    };
+    }
+
+    double getTotalSnackRevenue() const { return totalSnackRevenue; }
+    double getTotalRestockCost() const { return totalRestockCost; }
+    double getSnackProfit() const { return totalSnackRevenue - totalRestockCost; }
+
+    void displaySnackSummary(const SnackItem& s1, const SnackItem& s2) const {
+        cout << "--- Snack Accounting ---" << endl;
+        cout << "Remaining " << s1.getName() << ": " << s1.getStockQuantity()
+             << " | Remaining " << s2.getName() << ": " << s2.getStockQuantity() << endl;
+        cout << "Snack Revenue: $" << totalSnackRevenue
+             << " | Restock Cost: $" << totalRestockCost
+             << " | Snack Profit (no combo loyalty points): $" << getSnackProfit() << endl;
+    }
+};
+
+
 
     // ==================== MODULE 4 ====================
 class Member {
